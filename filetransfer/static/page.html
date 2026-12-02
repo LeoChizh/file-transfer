@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>File drop</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body><main>
+<h1>File drop</h1>
+<form class="card" method="POST" action="upload" enctype="multipart/form-data">
+  <input type="file" name="file" multiple required>
+  <button type="submit">Upload</button>
+  <progress max="1" value="0"></progress>
+  <p id="status"></p>
+  <button type="button" id="cancel">Cancel</button>
+</form>
+__CA__
+<h2>Files</h2>
+<ul class="card">__LISTING__</ul>
+</main>
+</body></html>

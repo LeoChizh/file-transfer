@@ -83,6 +83,14 @@ class ServerTest(unittest.TestCase):
         status, _, body = self.req("HEAD", f"/{TOKEN}/")
         self.assertEqual((status, body), (200, b""))
 
+    def test_assets_are_served_under_the_token(self):
+        page_body = self.req("GET", f"/{TOKEN}/")[2]
+        self.assertIn(b'href="style.css"', page_body)
+        self.assertIn(b'src="app.js"', page_body)
+        for name in ("style.css", "app.js"):
+            self.assertEqual(self.req("GET", f"/{TOKEN}/{name}")[0], 200, name)
+            self.assertEqual(self.req("GET", f"/nope/{name}")[0], 404, name)
+
     def test_multiple_files(self):
         self.upload(("a.txt", b"1"), ("b.txt", b"2"))
         self.assertEqual(self.saved(), ["a.txt", "b.txt"])
@@ -105,9 +113,13 @@ class ServerTest(unittest.TestCase):
         self.assertIn("<em>empty</em>", page)
 
     def test_listing_escapes_html(self):
-        self.upload(('"><script>alert(1)</script>.txt', b"x"))
+        # written directly: the upload path already strips <>" via clean_name
+        name = '"><script>alert(1).txt'
+        with open(os.path.join(self.tmp.name, name), "w") as fh:
+            fh.write("x")
         page = self.req("GET", f"/{TOKEN}/")[2].decode()
-        self.assertNotIn("<script>", page)
+        self.assertNotIn("<script>alert", page)
+        self.assertIn("&lt;script&gt;alert(1)", page)
 
     def test_listing_escapes_special_chars(self):
         with open(os.path.join(self.tmp.name, "a&b 'x'.txt"), "w") as fh:

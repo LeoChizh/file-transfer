@@ -90,6 +90,10 @@ class Handler(SimpleHTTPRequestHandler):
         if inner == CA_PATH and self.ca_cert:
             self._send_ca(head)
             return
+        asset = page.ASSETS.get(inner.lstrip("/"))
+        if asset:
+            self._send_asset(asset, head)
+            return
         if inner != "/":
             self.path = inner  # the base class resolves it inside upload_dir
             if head:
@@ -112,6 +116,16 @@ class Handler(SimpleHTTPRequestHandler):
         if not head:
             self.wfile.write(body)
 
+
+    def _send_asset(self, asset, head):
+        """The page's stylesheet or script, from page.ASSETS."""
+        ctype, body = asset
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if not head:
+            self.wfile.write(body)
 
     def _send_ca(self, head):
         """The authority, so the phone can install it from this page."""

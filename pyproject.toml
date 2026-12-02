@@ -20,3 +20,6 @@ file-transfer = "filetransfer.cli:main"
 
 [tool.setuptools]
 packages = ["filetransfer"]
+
+[tool.setuptools.package-data]
+filetransfer = ["static/*"]
